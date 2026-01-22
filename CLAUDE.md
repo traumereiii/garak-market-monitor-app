@@ -2,6 +2,21 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 작업 규칙
+
+- 코드 탐색: serena MCP 사용
+- 코드 작성: vercel-react-best-practices 스킬 사용
+- page.tsx에는 단 하나의 React 컴포넌트만 작성
+- page.tsx에서 필요한 컴포넌트틑 해당 경로의 components 폴더에 작성
+- 공통 컴포넌트는 @/components 폴더에 작성
+- 특정 페이지에서 필요한 데이터를 공유하기 위해 해당 경로의 store 폴더에 Zustand 스토어 작성
+- store를 통해 데이터를 공유하고 props 드릴링 최소화
+- API 연동이 필요한 경우 lib/api 디렉토리에 TanstackQuery 기반 Hook 작성
+- 데이터 모델은 lib/models 디렉토리에 TypeScript 인터페이스로 작성
+- 코드 문서화: 한국어로 작성
+- 코드 주석: 한국어로 작성
+- 커밋 메시지: 한국어로 작성
+
 ## 프로젝트 개요
 
 가락시장(Garak Market) 농산물 시세 모니터링 대시보드 애플리케이션. Next.js 16 + React 19 + TypeScript + Tailwind CSS v4 기반.
