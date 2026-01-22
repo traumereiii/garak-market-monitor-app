@@ -20,7 +20,6 @@ export function GradePriceTable({ grades }: GradePriceTableProps) {
           <Package className="h-5 w-5" />
           등급별 시세
         </CardTitle>
-        <CardDescription>선택한 날짜의 등급별 가격 정보</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
