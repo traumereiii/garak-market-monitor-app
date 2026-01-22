@@ -7,8 +7,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 코드 탐색: serena MCP 사용
 - 코드 작성: vercel-react-best-practices 스킬 사용
 - page.tsx에는 단 하나의 React 컴포넌트만 작성
-- page.tsx에서 필요한 컴포넌트틑 해당 경로의 components 폴더에 작성
-- 공통 컴포넌트는 @/components 폴더에 작성
+- page.tsx에서 필요한 컴포넌트는 해당 경로의 components 폴더에 작성
+- ui 컴포넌트는 shadcn 컴포넌트를 사용하며 없을 경우 추가
+- shadcn 컴포넌트가 없을 경우 커스텀 컴포넌트 작성
+- 커스텀 공통 컴포넌트는 @/components 폴더에 작성 
 - 특정 페이지에서 필요한 데이터를 공유하기 위해 해당 경로의 store 폴더에 Zustand 스토어 작성
 - store를 통해 데이터를 공유하고 props 드릴링 최소화
 - API 연동이 필요한 경우 lib/api 디렉토리에 TanstackQuery 기반 Hook 작성
