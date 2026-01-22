@@ -74,3 +74,16 @@ export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   livestock: "축산물",
   other: "기타",
 };
+
+// 랭킹 아이템
+export interface RankingItem {
+  rank: number;
+  productId: string;
+  name: string;
+  category: ProductCategory;
+  value: number;       // 거래량 또는 변동률
+  subValue?: number;   // 부가 정보 (가격 등)
+}
+
+// 랭킹 타입
+export type RankingType = "volume-top" | "volume-bottom" | "price-up" | "price-down";

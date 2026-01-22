@@ -1,11 +1,14 @@
 "use client";
 
+import { useMemo } from "react";
 import {
   MagnifyingGlass,
   CurrencyKrw,
   Package,
   ChartLine,
   ShoppingCart,
+  TrendUp,
+  TrendDown,
 } from "@phosphor-icons/react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -21,7 +24,15 @@ import { useMarketStore } from "@/app/store/market-store";
 import { SummaryCard } from "@/app/components/summary-card";
 import { ProductPriceCard } from "@/app/components/product-price-card";
 import { CategoryFilter } from "@/app/components/category-filter";
-import { SAMPLE_PRODUCTS, SAMPLE_SUMMARY } from "@/lib/data";
+import { RankingCard } from "@/app/components/ranking-card";
+import {
+  SAMPLE_PRODUCTS,
+  SAMPLE_SUMMARY,
+  getVolumeTopRanking,
+  getVolumeBottomRanking,
+  getPriceUpRanking,
+  getPriceDownRanking,
+} from "@/lib/data";
 import { formatPrice, formatVolume, formatAmount } from "@/lib/utils/format";
 
 export default function Page() {
@@ -36,6 +47,12 @@ export default function Page() {
       .includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
+
+  // 랭킹 데이터 (메모이제이션)
+  const volumeTopRanking = useMemo(() => getVolumeTopRanking(SAMPLE_PRODUCTS, 10), []);
+  const volumeBottomRanking = useMemo(() => getVolumeBottomRanking(SAMPLE_PRODUCTS, 10), []);
+  const priceUpRanking = useMemo(() => getPriceUpRanking(SAMPLE_PRODUCTS, 10), []);
+  const priceDownRanking = useMemo(() => getPriceDownRanking(SAMPLE_PRODUCTS, 10), []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -93,6 +110,37 @@ export default function Page() {
               value={`${SAMPLE_SUMMARY.totalItems}개`}
               change={SAMPLE_SUMMARY.totalItemsChange}
               icon={<ShoppingCart className="size-4" />}
+            />
+          </div>
+        </section>
+
+        {/* 랭킹 섹션 */}
+        <section>
+          <h2 className="text-lg font-semibold mb-4">오늘의 랭킹</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <RankingCard
+              title="거래량 TOP 10"
+              type="volume-top"
+              items={volumeTopRanking}
+              icon={<Package className="size-4 text-green-500" />}
+            />
+            <RankingCard
+              title="거래량 하위 10"
+              type="volume-bottom"
+              items={volumeBottomRanking}
+              icon={<Package className="size-4 text-orange-500" />}
+            />
+            <RankingCard
+              title="전년 대비 상승 TOP 10"
+              type="price-up"
+              items={priceUpRanking}
+              icon={<TrendUp className="size-4 text-red-500" />}
+            />
+            <RankingCard
+              title="전년 대비 하락 TOP 10"
+              type="price-down"
+              items={priceDownRanking}
+              icon={<TrendDown className="size-4 text-blue-500" />}
             />
           </div>
         </section>
