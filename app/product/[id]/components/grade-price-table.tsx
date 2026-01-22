@@ -18,9 +18,9 @@ export function GradePriceTable({ grades }: GradePriceTableProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Package className="h-5 w-5" />
-          등급별 현재 시세
+          등급별 시세
         </CardTitle>
-        <CardDescription>오늘 거래된 등급별 가격 정보</CardDescription>
+        <CardDescription>선택한 날짜의 등급별 가격 정보</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
