@@ -9,6 +9,9 @@ export type {
   PriceComparison,
   RankingItem,
   RankingType,
+  CategorySummary,
+  CategoryPriceHistory,
+  CategoryDetailSummary,
 } from "./product";
 
 export { GRADE_LABELS, CATEGORY_LABELS } from "./product";

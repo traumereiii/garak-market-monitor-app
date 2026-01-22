@@ -102,3 +102,43 @@ export interface RankingItem {
 
 // 랭킹 타입
 export type RankingType = "volume-top" | "volume-bottom" | "price-up" | "price-down";
+
+// 카테고리별 집계 데이터
+export interface CategorySummary {
+  category: ProductCategory;
+  name: string;
+  averagePrice: number;
+  totalVolume: number;
+  productCount: number;
+  // 전일 대비
+  previousDayPrice: number;
+  previousDayChange: number;
+  // 7일전 대비
+  weekAgoPrice: number;
+  weekAgoChange: number;
+  // 전년 동일 대비
+  yearAgoPrice: number;
+  yearAgoChange: number;
+}
+
+// 카테고리별 가격 추이 (차트용)
+export interface CategoryPriceHistory {
+  date: string;
+  vegetable: number;
+  fruit: number;
+  seafood: number;
+  livestock: number;
+}
+
+// 카테고리 상세 페이지 요약 데이터
+export interface CategoryDetailSummary {
+  category: ProductCategory;
+  name: string;
+  averagePrice: number;
+  averagePriceChange: number;
+  totalVolume: number;
+  totalVolumeChange: number;
+  productCount: number;
+  totalAmount: number;
+  totalAmountChange: number;
+}

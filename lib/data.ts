@@ -1,4 +1,5 @@
-import type { Product, SummaryData, PriceHistory, PriceComparison, RankingItem } from "./models";
+import type { Product, SummaryData, PriceHistory, PriceComparison, RankingItem, CategorySummary, CategoryPriceHistory, ProductCategory, CategoryDetailSummary } from "./models";
+import { CATEGORY_LABELS } from "./models";
 
 // 샘플 상품 데이터
 export const SAMPLE_PRODUCTS: Product[] = [
@@ -526,4 +527,217 @@ export function getPriceDownRanking(products: Product[], limit: number = 10): Ra
       value: item.changePercent,
       subValue: item.currentPrice,
     }));
+}
+
+// 카테고리별 집계 데이터 생성
+export function getCategorySummaries(products: Product[]): CategorySummary[] {
+  const categories: ProductCategory[] = ["vegetable", "fruit", "seafood", "livestock"];
+
+  return categories.map(category => {
+    const categoryProducts = products.filter(p => p.category === category);
+
+    if (categoryProducts.length === 0) {
+      return {
+        category,
+        name: CATEGORY_LABELS[category],
+        averagePrice: 0,
+        totalVolume: 0,
+        productCount: 0,
+        previousDayPrice: 0,
+        previousDayChange: 0,
+        weekAgoPrice: 0,
+        weekAgoChange: 0,
+        yearAgoPrice: 0,
+        yearAgoChange: 0,
+      };
+    }
+
+    // 평균 가격 (상등급 기준)
+    const prices = categoryProducts.map(p => p.grades.find(g => g.grade === "high")?.price ?? 0);
+    const averagePrice = Math.round(prices.reduce((a, b) => a + b, 0) / prices.length);
+
+    // 총 거래량
+    const totalVolume = categoryProducts.reduce((sum, p) => sum + p.totalVolume, 0);
+
+    // 전일 대비 (상등급 기준 평균)
+    const previousPrices = categoryProducts.map(p => p.grades.find(g => g.grade === "high")?.previousPrice ?? 0);
+    const previousDayPrice = Math.round(previousPrices.reduce((a, b) => a + b, 0) / previousPrices.length);
+    const previousDayChange = previousDayPrice > 0 ? ((averagePrice - previousDayPrice) / previousDayPrice) * 100 : 0;
+
+    // 7일전 대비 (샘플 데이터이므로 시뮬레이션)
+    const weekAgoChange = (Math.random() - 0.3) * 15;
+    const weekAgoPrice = Math.round(averagePrice / (1 + weekAgoChange / 100));
+
+    // 전년 동일 대비 (샘플 데이터이므로 시뮬레이션)
+    const yearAgoChange = (Math.random() - 0.4) * 30;
+    const yearAgoPrice = Math.round(averagePrice / (1 + yearAgoChange / 100));
+
+    return {
+      category,
+      name: CATEGORY_LABELS[category],
+      averagePrice,
+      totalVolume,
+      productCount: categoryProducts.length,
+      previousDayPrice,
+      previousDayChange,
+      weekAgoPrice,
+      weekAgoChange,
+      yearAgoPrice,
+      yearAgoChange,
+    };
+  });
+}
+
+// 카테고리별 30일 가격 추이 데이터 생성 (차트용)
+export function generateCategoryPriceHistory(): CategoryPriceHistory[] {
+  const history: CategoryPriceHistory[] = [];
+  const baseDate = new Date("2026-01-22");
+
+  // 카테고리별 기준 가격
+  const basePrices = {
+    vegetable: 4500,
+    fruit: 12000,
+    seafood: 25000,
+    livestock: 35000,
+  };
+
+  for (let i = 29; i >= 0; i--) {
+    const date = new Date(baseDate);
+    date.setDate(date.getDate() - i);
+
+    // 각 카테고리별 변동 적용
+    const variationFactor = (category: keyof typeof basePrices) => {
+      const trend = Math.sin((29 - i) / 5) * 0.05; // 주기적 변동
+      const noise = (Math.random() - 0.5) * 0.08; // 랜덤 노이즈
+      return 1 + trend + noise;
+    };
+
+    history.push({
+      date: date.toISOString().split("T")[0],
+      vegetable: Math.round(basePrices.vegetable * variationFactor("vegetable")),
+      fruit: Math.round(basePrices.fruit * variationFactor("fruit")),
+      seafood: Math.round(basePrices.seafood * variationFactor("seafood")),
+      livestock: Math.round(basePrices.livestock * variationFactor("livestock")),
+    });
+  }
+
+  return history;
+}
+
+// 카테고리별 상품 필터링
+export function getProductsByCategory(category: ProductCategory): Product[] {
+  return SAMPLE_PRODUCTS.filter(p => p.category === category);
+}
+
+// 카테고리별 등급별 30일 가격 추이 생성 (차트용)
+export function generateCategoryGradePriceHistory(category: ProductCategory): PriceHistory[] {
+  const categoryProducts = getProductsByCategory(category);
+  if (categoryProducts.length === 0) return [];
+
+  const history: PriceHistory[] = [];
+  const baseDate = new Date("2026-01-22");
+
+  // 카테고리 내 상품들의 등급별 평균 가격 계산
+  const avgPrices = {
+    special: Math.round(categoryProducts.reduce((sum, p) => sum + (p.grades.find(g => g.grade === "special")?.price ?? 0), 0) / categoryProducts.length),
+    high: Math.round(categoryProducts.reduce((sum, p) => sum + (p.grades.find(g => g.grade === "high")?.price ?? 0), 0) / categoryProducts.length),
+    medium: Math.round(categoryProducts.reduce((sum, p) => sum + (p.grades.find(g => g.grade === "medium")?.price ?? 0), 0) / categoryProducts.length),
+    low: Math.round(categoryProducts.reduce((sum, p) => sum + (p.grades.find(g => g.grade === "low")?.price ?? 0), 0) / categoryProducts.length),
+  };
+
+  // 카테고리 내 총 거래량
+  const totalVolume = categoryProducts.reduce((sum, p) => sum + p.totalVolume, 0);
+
+  // 30일간의 가격 히스토리 생성
+  for (let i = 29; i >= 0; i--) {
+    const date = new Date(baseDate);
+    date.setDate(date.getDate() - i);
+
+    // 날짜별 변동 적용
+    const trend = Math.sin((29 - i) / 5) * 0.05;
+    const noise = (Math.random() - 0.5) * 0.1;
+    const variationFactor = 1 + trend + noise;
+
+    const special = Math.round(avgPrices.special * variationFactor);
+    const high = Math.round(avgPrices.high * variationFactor);
+    const medium = Math.round(avgPrices.medium * variationFactor);
+    const low = Math.round(avgPrices.low * variationFactor);
+
+    history.push({
+      date: date.toISOString().split("T")[0],
+      special,
+      high,
+      medium,
+      low,
+      averagePrice: Math.round((special + high + medium + low) / 4),
+      volume: Math.round(totalVolume * (0.85 + Math.random() * 0.3)),
+    });
+  }
+
+  return history;
+}
+
+// 카테고리 내 거래량 TOP N
+export function getCategoryVolumeTopRanking(category: ProductCategory, limit: number = 5): RankingItem[] {
+  const categoryProducts = getProductsByCategory(category);
+  return getVolumeTopRanking(categoryProducts, limit);
+}
+
+// 카테고리 내 가격상승 TOP N
+export function getCategoryPriceUpRanking(category: ProductCategory, limit: number = 5): RankingItem[] {
+  const categoryProducts = getProductsByCategory(category);
+  return getPriceUpRanking(categoryProducts, limit);
+}
+
+// 카테고리 상세 요약 데이터 생성
+export function getCategoryDetailSummary(category: ProductCategory): CategoryDetailSummary {
+  const categoryProducts = getProductsByCategory(category);
+
+  if (categoryProducts.length === 0) {
+    return {
+      category,
+      name: CATEGORY_LABELS[category],
+      averagePrice: 0,
+      averagePriceChange: 0,
+      totalVolume: 0,
+      totalVolumeChange: 0,
+      productCount: 0,
+      totalAmount: 0,
+      totalAmountChange: 0,
+    };
+  }
+
+  // 평균 가격 (상등급 기준)
+  const prices = categoryProducts.map(p => p.grades.find(g => g.grade === "high")?.price ?? 0);
+  const averagePrice = Math.round(prices.reduce((a, b) => a + b, 0) / prices.length);
+
+  // 전일 평균 가격
+  const previousPrices = categoryProducts.map(p => p.grades.find(g => g.grade === "high")?.previousPrice ?? 0);
+  const previousAvgPrice = Math.round(previousPrices.reduce((a, b) => a + b, 0) / previousPrices.length);
+  const averagePriceChange = previousAvgPrice > 0 ? ((averagePrice - previousAvgPrice) / previousAvgPrice) * 100 : 0;
+
+  // 총 거래량
+  const totalVolume = categoryProducts.reduce((sum, p) => sum + p.totalVolume, 0);
+  // 전일 대비 거래량 변동 (시뮬레이션)
+  const totalVolumeChange = (Math.random() - 0.3) * 10;
+
+  // 총 거래금액 계산 (각 상품의 상등급 가격 * 거래량)
+  const totalAmount = categoryProducts.reduce((sum, p) => {
+    const highPrice = p.grades.find(g => g.grade === "high")?.price ?? 0;
+    return sum + highPrice * p.totalVolume;
+  }, 0);
+  // 전일 대비 거래금액 변동 (시뮬레이션)
+  const totalAmountChange = averagePriceChange + totalVolumeChange / 2;
+
+  return {
+    category,
+    name: CATEGORY_LABELS[category],
+    averagePrice,
+    averagePriceChange,
+    totalVolume,
+    totalVolumeChange,
+    productCount: categoryProducts.length,
+    totalAmount,
+    totalAmountChange,
+  };
 }
