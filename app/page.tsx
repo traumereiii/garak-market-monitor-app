@@ -39,42 +39,34 @@ export default function Page() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* 헤더 */}
-      <header className="border-b bg-card">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h1 className="text-2xl font-bold">가락시장 경매 모니터</h1>
-              <p className="text-sm text-muted-foreground">
-                거래일: {SAMPLE_PRODUCTS[0]?.tradeDate || "2026-01-22"}
-              </p>
+      <div className="container mx-auto px-4 py-6 space-y-6">
+        {/* 검색 및 필터 영역 */}
+        <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">
+            거래일: {SAMPLE_PRODUCTS[0]?.tradeDate || "2026-01-22"}
+          </p>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <Input
+                placeholder="품목 검색..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-8 w-48"
+              />
             </div>
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                <Input
-                  placeholder="품목 검색..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 w-48"
-                />
-              </div>
-              <Select value={dateRange} onValueChange={(value) => setDateRange(value as "today" | "week" | "month")}>
-                <SelectTrigger className="w-32">
-                  <SelectValue placeholder="기간 선택" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="today">오늘</SelectItem>
-                  <SelectItem value="week">최근 1주</SelectItem>
-                  <SelectItem value="month">최근 1개월</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <Select value={dateRange} onValueChange={(value) => setDateRange(value as "today" | "week" | "month")}>
+              <SelectTrigger className="w-32">
+                <SelectValue placeholder="기간 선택" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="today">오늘</SelectItem>
+                <SelectItem value="week">최근 1주</SelectItem>
+                <SelectItem value="month">최근 1개월</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-        </div>
-      </header>
-
-      <main className="container mx-auto px-4 py-6 space-y-6">
+        </section>
         {/* 요약 카드 영역 */}
         <section>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -128,7 +120,7 @@ export default function Page() {
             </div>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }
