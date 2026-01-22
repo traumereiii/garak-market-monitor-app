@@ -1,4 +1,4 @@
-import type { Product, SummaryData, PriceHistory, PriceComparison } from "./types";
+import type { Product, SummaryData, PriceHistory, PriceComparison } from "./models";
 
 // 샘플 상품 데이터
 export const SAMPLE_PRODUCTS: Product[] = [
