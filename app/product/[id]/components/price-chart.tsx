@@ -1,27 +1,38 @@
 "use client";
 
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid } from "recharts";
 import { ChartLine } from "@phosphor-icons/react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 import { formatPrice } from "@/lib/utils/format";
 import type { PriceHistory } from "@/lib/models";
 
-// 차트 색상 정의
-const CHART_COLORS = {
-  special: "#ef4444",
-  high: "#f97316",
-  medium: "#eab308",
-  low: "#22c55e",
-};
+// 차트 설정
+const chartConfig = {
+  special: {
+    label: "특",
+    color: "#ef4444",
+  },
+  high: {
+    label: "상",
+    color: "#f97316",
+  },
+  medium: {
+    label: "중",
+    color: "#eab308",
+  },
+  low: {
+    label: "하",
+    color: "#22c55e",
+  },
+} satisfies ChartConfig;
 
 interface PriceChartProps {
   data: PriceHistory[];
@@ -39,65 +50,72 @@ export function PriceChart({ data }: PriceChartProps) {
         <CardDescription>최근 30일간 등급별 가격 변동 현황</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis
-                dataKey="date"
-                tick={{ fontSize: 12 }}
-                tickFormatter={(value) => {
-                  const date = new Date(value);
-                  return `${date.getMonth() + 1}/${date.getDate()}`;
-                }}
-              />
-              <YAxis
-                tick={{ fontSize: 12 }}
-                tickFormatter={(value) => `₩${(value / 1000).toFixed(0)}k`}
-              />
-              <Tooltip
-                formatter={(value: number) => formatPrice(value)}
-                labelFormatter={(label) => {
-                  const date = new Date(label);
-                  return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
-                }}
-              />
-              <Legend />
-              <Line
-                type="monotone"
-                dataKey="special"
-                name="특"
-                stroke={CHART_COLORS.special}
-                strokeWidth={2}
-                dot={false}
-              />
-              <Line
-                type="monotone"
-                dataKey="high"
-                name="상"
-                stroke={CHART_COLORS.high}
-                strokeWidth={2}
-                dot={false}
-              />
-              <Line
-                type="monotone"
-                dataKey="medium"
-                name="중"
-                stroke={CHART_COLORS.medium}
-                strokeWidth={2}
-                dot={false}
-              />
-              <Line
-                type="monotone"
-                dataKey="low"
-                name="하"
-                stroke={CHART_COLORS.low}
-                strokeWidth={2}
-                dot={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        <ChartContainer config={chartConfig} className="h-80 w-full">
+          <LineChart data={data} margin={{ top: 5, right: 12, left: 12, bottom: 5 }}>
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="date"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              tickFormatter={(value) => {
+                const date = new Date(value);
+                return `${date.getMonth() + 1}/${date.getDate()}`;
+              }}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              tickFormatter={(value) => `₩${(value / 1000).toFixed(0)}k`}
+            />
+            <ChartTooltip
+              content={
+                <ChartTooltipContent
+                  labelFormatter={(label) => {
+                    const date = new Date(label);
+                    return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
+                  }}
+                  formatter={(value, name) => (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">{chartConfig[name as keyof typeof chartConfig]?.label}</span>
+                      <span className="font-mono font-medium">{formatPrice(value as number)}</span>
+                    </div>
+                  )}
+                />
+              }
+            />
+            <ChartLegend content={<ChartLegendContent />} />
+            <Line
+              type="monotone"
+              dataKey="special"
+              stroke="var(--color-special)"
+              strokeWidth={2}
+              dot={false}
+            />
+            <Line
+              type="monotone"
+              dataKey="high"
+              stroke="var(--color-high)"
+              strokeWidth={2}
+              dot={false}
+            />
+            <Line
+              type="monotone"
+              dataKey="medium"
+              stroke="var(--color-medium)"
+              strokeWidth={2}
+              dot={false}
+            />
+            <Line
+              type="monotone"
+              dataKey="low"
+              stroke="var(--color-low)"
+              strokeWidth={2}
+              dot={false}
+            />
+          </LineChart>
+        </ChartContainer>
       </CardContent>
     </Card>
   );
