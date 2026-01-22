@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarBlank, ChartLine } from "@phosphor-icons/react";
+import { ArrowLeft, CalendarBlank } from "@phosphor-icons/react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,12 +12,10 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 import { useProductDetailStore } from "./store/product-store";
-import { MetricCard } from "./components/metric-card";
+import { GradePriceCards } from "./components/grade-price-cards";
 import { PriceChart } from "./components/price-chart";
 import { VolumeChart } from "./components/volume-chart";
-import { GradePriceTable } from "./components/grade-price-table";
 import { MarketInfoCard } from "./components/market-info-card";
-import { formatPrice } from "@/lib/utils/format";
 import { CATEGORY_LABELS } from "@/lib/models";
 
 export default function ProductDetailPage() {
@@ -28,7 +26,6 @@ export default function ProductDetailPage() {
   const {
     product,
     priceHistory,
-    comparison,
     isLoading,
     selectedDate,
     availableDates,
@@ -113,7 +110,12 @@ export default function ProductDetailPage() {
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <h1 className="text-3xl font-bold">{product.name}</h1>
+              <h1 className="text-3xl font-bold">
+                {product.name}
+                <span className="ml-2 text-lg font-normal text-muted-foreground">
+                  ({product.unit})
+                </span>
+              </h1>
               <Badge variant="secondary">
                 {CATEGORY_LABELS[product.category]}
               </Badge>
@@ -136,37 +138,13 @@ export default function ProductDetailPage() {
               </PopoverContent>
             </Popover>
           </div>
-          <p className="text-muted-foreground mt-1 flex items-center gap-2">
-            {selectedDate} 기준 시세 정보
-          </p>
+
         </div>
 
-        {/* 핵심 지표 카드 */}
-        {comparison && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <MetricCard
-              title="전일 대비"
-              currentValue={formatPrice(comparison.currentPrice)}
-              compareValue={formatPrice(comparison.previousDayPrice)}
-              change={comparison.previousDayChange}
-              icon={<CalendarBlank className="h-4 w-4 text-muted-foreground" />}
-            />
-            <MetricCard
-              title="7일 전 대비"
-              currentValue={formatPrice(comparison.currentPrice)}
-              compareValue={formatPrice(comparison.weekAgoPrice)}
-              change={comparison.weekAgoChange}
-              icon={<ChartLine className="h-4 w-4 text-muted-foreground" />}
-            />
-            <MetricCard
-              title="전년 동월동일 대비"
-              currentValue={formatPrice(comparison.currentPrice)}
-              compareValue={formatPrice(comparison.yearAgoPrice)}
-              change={comparison.yearAgoChange}
-              icon={<CalendarBlank className="h-4 w-4 text-muted-foreground" />}
-            />
-          </div>
-        )}
+        {/* 등급별 당일가 */}
+        <section className="mb-6">
+          <GradePriceCards grades={selectedDateGrades} />
+        </section>
 
         {/* 메인 콘텐츠 */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -176,15 +154,14 @@ export default function ProductDetailPage() {
             <VolumeChart data={priceHistory} />
           </div>
 
-          {/* 오른쪽: 상세 정보 */}
-          <div className="space-y-6">
+          {/* 오른쪽: 상품 정보 */}
+          <div>
             <MarketInfoCard
               category={CATEGORY_LABELS[product.category]}
               unit={product.unit}
               tradeDate={product.tradeDate}
               totalVolume={product.totalVolume}
             />
-            <GradePriceTable grades={selectedDateGrades} />
           </div>
         </div>
       </div>

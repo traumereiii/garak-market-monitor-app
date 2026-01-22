@@ -75,6 +75,21 @@ export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   other: "기타",
 };
 
+// 확장된 등급별 가격 정보 (비교 데이터 포함)
+export interface GradePriceExtended extends GradePrice {
+  weekAgoPrice: number;
+  weekAgoChange: number;
+  yearAgoPrice: number;
+  yearAgoChange: number;
+  // 거래량 비교
+  previousVolume: number;
+  volumeChange: number;
+  weekAgoVolume: number;
+  weekAgoVolumeChange: number;
+  yearAgoVolume: number;
+  yearAgoVolumeChange: number;
+}
+
 // 랭킹 아이템
 export interface RankingItem {
   rank: number;

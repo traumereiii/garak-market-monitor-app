@@ -2,6 +2,7 @@ export type {
   Grade,
   ProductCategory,
   GradePrice,
+  GradePriceExtended,
   Product,
   SummaryData,
   PriceHistory,

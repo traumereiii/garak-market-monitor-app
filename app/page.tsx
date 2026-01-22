@@ -12,13 +12,6 @@ import {
 } from "@phosphor-icons/react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 import { useMarketStore } from "@/app/store/market-store";
 import { SummaryCard } from "@/app/components/summary-card";
@@ -36,7 +29,7 @@ import {
 import { formatPrice, formatVolume, formatAmount } from "@/lib/utils/format";
 
 export default function Page() {
-  const { selectedCategory, searchQuery, dateRange, setSearchQuery, setDateRange } = useMarketStore();
+  const { selectedCategory, searchQuery, setSearchQuery } = useMarketStore();
 
   // 필터링된 품목 목록
   const filteredProducts = SAMPLE_PRODUCTS.filter((product) => {
@@ -57,32 +50,11 @@ export default function Page() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-6 space-y-6">
-        {/* 검색 및 필터 영역 */}
-        <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* 거래일 정보 */}
+        <section>
           <p className="text-sm text-muted-foreground">
             거래일: {SAMPLE_PRODUCTS[0]?.tradeDate || "2026-01-22"}
           </p>
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input
-                placeholder="품목 검색..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 w-48"
-              />
-            </div>
-            <Select value={dateRange} onValueChange={(value) => setDateRange(value as "today" | "week" | "month")}>
-              <SelectTrigger className="w-32">
-                <SelectValue placeholder="기간 선택" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="today">오늘</SelectItem>
-                <SelectItem value="week">최근 1주</SelectItem>
-                <SelectItem value="month">최근 1개월</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
         </section>
         {/* 요약 카드 영역 */}
         <section>
@@ -152,6 +124,18 @@ export default function Page() {
 
         {/* 품목 카드 그리드 */}
         <section>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold">품목 목록</h2>
+            <div className="relative">
+              <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <Input
+                placeholder="품목 검색..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-8 w-48"
+              />
+            </div>
+          </div>
           {filteredProducts.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center">
