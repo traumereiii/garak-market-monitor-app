@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -340,28 +341,30 @@ function GradePriceRow({ gradePrice }: { gradePrice: GradePrice }) {
 // 품목 가격 카드 컴포넌트
 function ProductPriceCard({ product }: { product: Product }) {
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>{product.name}</CardTitle>
-          <Badge variant="outline">{CATEGORY_LABELS[product.category]}</Badge>
-        </div>
-        <CardDescription>단위: {product.unit}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-1">
-        {product.grades.map((grade) => (
-          <GradePriceRow key={grade.grade} gradePrice={grade} />
-        ))}
-        <div className="border-t pt-3 mt-3">
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <span>총 거래량</span>
-            <span className="font-medium text-foreground">
-              {formatVolume(product.totalVolume)}{product.unit}
-            </span>
+    <Link href={`/product/${product.id}`}>
+      <Card className="cursor-pointer transition-shadow hover:shadow-lg">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle>{product.name}</CardTitle>
+            <Badge variant="outline">{CATEGORY_LABELS[product.category]}</Badge>
           </div>
-        </div>
-      </CardContent>
-    </Card>
+          <CardDescription>단위: {product.unit}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-1">
+          {product.grades.map((grade) => (
+            <GradePriceRow key={grade.grade} gradePrice={grade} />
+          ))}
+          <div className="border-t pt-3 mt-3">
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>총 거래량</span>
+              <span className="font-medium text-foreground">
+                {formatVolume(product.totalVolume)}{product.unit}
+              </span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
   );
 }
 

@@ -1,0 +1,76 @@
+// 상품 등급
+export type Grade = "special" | "high" | "medium" | "low";
+
+// 상품 카테고리
+export type ProductCategory = "vegetable" | "fruit" | "seafood" | "livestock" | "other";
+
+// 등급별 가격 정보
+export interface GradePrice {
+  grade: Grade;
+  price: number;
+  previousPrice: number;
+  changePercent: number;
+  volume: number;
+}
+
+// 상품 정보
+export interface Product {
+  id: string;
+  name: string;
+  category: ProductCategory;
+  unit: string;
+  grades: GradePrice[];
+  totalVolume: number;
+  tradeDate: string;
+}
+
+// 시장 요약 데이터
+export interface SummaryData {
+  averagePrice: number;
+  averagePriceChange: number;
+  totalVolume: number;
+  totalVolumeChange: number;
+  totalAmount: number;
+  totalAmountChange: number;
+  totalItems: number;
+  totalItemsChange: number;
+}
+
+// 날짜별 가격 히스토리 (차트용)
+export interface PriceHistory {
+  date: string;
+  special: number;
+  high: number;
+  medium: number;
+  low: number;
+  averagePrice: number;
+  volume: number;
+}
+
+// 가격 비교 지표
+export interface PriceComparison {
+  currentPrice: number;
+  previousDayPrice: number;
+  previousDayChange: number;
+  weekAgoPrice: number;
+  weekAgoChange: number;
+  yearAgoPrice: number;
+  yearAgoChange: number;
+}
+
+// 등급 레이블 매핑
+export const GRADE_LABELS: Record<Grade, string> = {
+  special: "특",
+  high: "상",
+  medium: "중",
+  low: "하",
+};
+
+// 카테고리 레이블 매핑
+export const CATEGORY_LABELS: Record<ProductCategory, string> = {
+  vegetable: "채소류",
+  fruit: "과일류",
+  seafood: "수산물",
+  livestock: "축산물",
+  other: "기타",
+};
